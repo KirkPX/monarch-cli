@@ -97,6 +97,13 @@ describe("retries", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it("a Retry-After of an hour stops with the refusal, and does not wait", async () => {
+    const fetchMock = vi.fn().mockImplementation(async () => json({}, 429, { "retry-after": "3600" }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(makeClient().request("/me")).rejects.toBeInstanceOf(ApiError);
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
   it("Retry-After sets the delay", async () => {
     vi.stubGlobal(
       "fetch",

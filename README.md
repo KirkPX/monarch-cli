@@ -7,6 +7,13 @@ Monarch Money from the terminal: download everything, change transactions safely
 reach the parts of Monarch the app keeps behind clicks (bank refresh, balance history,
 budgets, splits, receipts).
 
+```bash
+monarch accounts list                            # balances
+monarch cashflow summary                         # income, spending and savings
+monarch transactions list --json                 # every field, for a script
+monarch accounts refresh --help                  # ask your banks for new data
+```
+
 > **Unofficial.** Monarch has no public API. This tool talks to the same private GraphQL
 > API Monarch's web app uses. It is not made, endorsed or supported by Monarch, and
 > Monarch can change that API at any time.

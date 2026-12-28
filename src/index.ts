@@ -1,10 +1,13 @@
 #!/usr/bin/env node
+import { createRequire } from "node:module";
 import { Command } from "commander";
 import { registerAccounts } from "./cli/registry/accounts.js";
 import { registerCategories } from "./cli/registry/categories.js";
 import { registerPlanning } from "./cli/registry/planning.js";
 import { registerSplits } from "./cli/registry/splits.js";
 import { registerTransactions } from "./cli/registry/transactions.js";
+
+const { version } = createRequire(import.meta.url)("../package.json") as { version: string };
 
 // Exit cleanly when the reader closes the pipe early (`monarch doctor | head -1`).
 // Without this, the next write raises an uncaught EPIPE, and the CLI dies with a
@@ -38,7 +41,7 @@ program.configureOutput({
 program
   .name("monarch")
   .description("Monarch Money from the terminal: download, categorise and write back safely")
-  .version("0.1.0")
+  .version(version)
   .option("--json", "emit machine-readable JSON")
   .option("--read-only", "refuse any command that would change remote data")
   .option("--verbose", "emit diagnostic details");
