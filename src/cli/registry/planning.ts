@@ -1,4 +1,4 @@
-// The budgets, cashflow and recurring commands. Handlers load only when a command runs.
+// The budgets, cashflow, recurring and credit commands. Handlers load only when a command runs.
 
 import type { Command } from "commander";
 import { parseCount, parseDate } from "../parse.js";
@@ -63,5 +63,15 @@ export function registerPlanning(program: Command): void {
     .action(async (opts) => {
       const { streamsCommand } = await import("../commands/recurring.js");
       await streamsCommand(merged(opts));
+    });
+
+  const credit = program.command("credit").description("The credit scores Monarch holds (read only)");
+  credit.command("history")
+    .description("Each score with its date and household member, oldest first")
+    .option("--start <date>", "first date (YYYY-MM-DD)", parseDate)
+    .option("--end <date>", "last date (YYYY-MM-DD)", parseDate)
+    .action(async (opts) => {
+      const { historyCommand } = await import("../commands/credit.js");
+      await historyCommand(merged(opts));
     });
 }

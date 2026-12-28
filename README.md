@@ -175,6 +175,7 @@ monarch accounts list > accounts.json # JSON when sent to a file or another prog
 | `budgets` | `list`, `set` | Planned against actual, by month |
 | `cashflow` | `summary`, `detail` | Income and spending by category, group and merchant |
 | `recurring` | `list`, `streams` | Upcoming bills and subscriptions |
+| `credit` | `history` | Your credit score over time, once you turn on credit score tracking in the Monarch app |
 | `splits` | `show`, `set`, `clear` | Split one transaction across categories |
 | `attachments` | `list`, `add` | Attach a receipt to a transaction |
 | `whoami`, `doctor` | | Who the token belongs to; is the install working |
@@ -196,6 +197,18 @@ Fields: `category`, `merchant`, `date`, `amount`, `notes`, `tags` (the full set,
 `hideFromReports`, `needsReview`, `reviewed`. Each result is `verified`, `unchanged`,
 `conflict`, `failed` or, on a dry run, `would-change`. The command exits 1 when any item is a
 conflict or a failure.
+
+### Credit score
+
+`monarch credit history` lists each score Monarch holds, with its date and household member.
+`--start` and `--end` narrow the dates. It only reads: turn tracking on or off in the Monarch app.
+
+- With no score yet, the command succeeds and says why: nothing is connected, tracking is off, or
+  the first score has not arrived. In JSON, `count` is 0 and `message` holds the reason.
+- `connection` describes the signed-in member only. Monarch does not report it for other members.
+- Monarch's reply names no bureau or score model, so the command does not either. Monarch
+  [says](https://www.monarch.com/blog/credit-score-tracking) the score is an Equifax VantageScore 3.0,
+  updated monthly.
 
 ## Output
 
@@ -243,8 +256,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Acknowledgements
 
-The GraphQL operations for accounts, budgets, cash flow, recurring items, splits and
-attachments follow the ones mapped by the MIT-licensed
+The GraphQL operations for accounts, budgets, cash flow, recurring items, splits,
+attachments and credit scores follow the ones mapped by the MIT-licensed
 [monarchmoneycommunity](https://pypi.org/project/monarchmoneycommunity/) Python library.
 
 ## License

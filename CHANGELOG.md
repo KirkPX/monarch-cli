@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- `monarch credit history` lists the credit scores Monarch holds, with the date and household member
+  of each. With no score yet, it says why. The layout of a real score comes from
+  other open-source Monarch tools and has not been seen live yet, so every run checks it.
+
 ## 0.1.2
 
 - Install and update with one line, with no Git and no build. See the README.
