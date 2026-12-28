@@ -34,30 +34,31 @@ Monarch shows the new value. A change can also say what it expects Monarch to ho
 
 ## Install
 
-You need **Node.js 22.18, 24.11 or newer** and Git.
+You need **Node.js 22.18, 24.11 or newer**.
+
+```bash
+npm install -g https://github.com/KirkPX/monarch-cli/releases/latest/download/monarch-cli.tgz
+monarch login
+```
+
+To update, run the same install line again. `monarch doctor` checks the install and prints the fix
+for anything wrong.
+
+On Windows, install Node with `winget install OpenJS.NodeJS.LTS`, then use a **new** PowerShell
+window, because an open window keeps the old PATH. You need no compiler.
+
+### Install from source
+
+To read or change the code, clone it. This also needs Git (`winget install Git.Git` on Windows).
 
 ```bash
 cd ~
 git clone https://github.com/KirkPX/monarch-cli.git
 cd monarch-cli
 npm run setup
-monarch login
 ```
 
-`cd ~` puts the tool in your home folder. A PowerShell window can open in a system folder,
-where the clone would fail or be hard to find. To update later:
-
-```bash
-cd ~/monarch-cli
-git pull
-npm run setup
-```
-
-`npm run setup` installs, builds, links, and then tells you where you stand. If the
-`monarch` command is not reachable yet, it says so and prints the fix.
-
-On Windows, install Node and Git with `winget install OpenJS.NodeJS.LTS Git.Git`, then use
-a **new** PowerShell window, because an open window keeps the old PATH. You need no compiler.
+To update it, run `git pull` and `npm run setup` in that folder.
 
 ## Sign in
 
@@ -215,7 +216,7 @@ Commands that change data:
 
 ```bash
 monarch doctor            # install, settings file, credential store, and whether Monarch accepts the token
-npm run doctor                 # the same check, when the command itself is not found
+npm run doctor                 # from source: the same check, when the command is not found
 ```
 
 - **"Not signed in"**: run `monarch login`, or set `MONARCH_API_KEY`.
@@ -233,7 +234,8 @@ monarch logout            # removes the stored token; run this first
 npm uninstall -g monarch-cli
 ```
 
-The settings file stays. `monarch config path` shows where it is, before you uninstall.
+If you installed from source, delete the `~/monarch-cli` folder too. The settings file stays.
+`monarch config path` shows where it is, before you uninstall.
 
 ## Develop
 
