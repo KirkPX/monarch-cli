@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Update the library that keeps your sign-in in the system keychain.
+
 ## 0.2.0
 
 - `monarch credit history` lists the credit scores Monarch holds, with the date and household member
