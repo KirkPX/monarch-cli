@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+- Install and update with one line, with no Git and no build. See the README.
+- Error messages hide sign-in tokens and keys, as well as a password inside an address.
+- `monarch auth --login --api-key -` reads the key from standard input, so it stays out of shell history.
+
 ## 0.1.1
 
 - A service that asks for a wait of more than a minute no longer makes the command sit silent. It stops

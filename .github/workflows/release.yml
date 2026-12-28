@@ -1,0 +1,114 @@
+name: Release
+
+# When CI passes on main and package.json holds a version with no release, publish it. The package
+# file is ready built, so people install it with one command: no Git, no build, no install scripts.
+# It is attached twice: under a name that never changes, for the README's install line, and under
+# the version, for a project that pins one.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Publish a new version
+    # A pull request can come from a branch that is also called main, so check the event too.
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Look for a version with no release
+        id: version
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if gh release list --limit 200 --json tagName --jq '.[].tagName' | grep -qxF "v$version"; then
+            echo "v$version is already released."
+          else
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Pack
+        if: steps.version.outputs.version
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          npm ci
+          name="${GITHUB_REPOSITORY#*/}"
+          mkdir packed release
+          npm pack --pack-destination packed
+          mv packed/*.tgz "release/$name.tgz"
+          cp "release/$name.tgz" "release/$name-$VERSION.tgz"
+
+      - name: Install the package file and run it
+        if: steps.version.outputs.version
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          command="$(node -p "Object.keys(require('./package.json').bin)[0]")"
+          npm install -g --ignore-scripts "./release/${GITHUB_REPOSITORY#*/}.tgz"
+          cd "$RUNNER_TEMP"
+          test "$("$command" --version)" = "$VERSION"
+
+      - name: Create the release
+        if: steps.version.outputs.version
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          awk -v v="## $VERSION" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md" || { echo "CHANGELOG.md has no notes for $VERSION." >&2; exit 1; }
+          gh release create "v$VERSION" release/*.tgz --target "$(git rev-parse HEAD)" \
+            --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+
+  # Do what the README says, on a machine that has only Node.
+  install:
+    name: Install from the README's address (${{ matrix.os }})
+    needs: release
+    if: needs.release.outputs.version
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Install and run
+        shell: bash
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          name="${GITHUB_REPOSITORY#*/}"
+          npm install -g "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/$name.tgz"
+          npm ls -g --depth 0 | grep -F "$name@$VERSION"
+          monarch --version

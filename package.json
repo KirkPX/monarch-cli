@@ -1,6 +1,6 @@
 {
   "name": "monarch-cli",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Monarch Money from the terminal: download, categorise and write back safely",
   "type": "module",

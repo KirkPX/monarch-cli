@@ -134,7 +134,7 @@ program
   .option("--status", "Show current auth status (default)")
   .option("--login", "Store an API key")
   .option("--logout", "Clear the stored API key")
-  .option("--api-key <key>", "API key to store")
+  .option("--api-key <key>", "API key to store; - reads it from standard input")
   .option("--account <name>", "Named account (default: default)")
   .action(async (opts) => {
     const { authCommand } = await import("./cli/commands/auth.js");
